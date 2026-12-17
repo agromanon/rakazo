@@ -65,6 +65,8 @@ import { MarkdownMath } from "./markdown-math.web";
 import { MarkdownTable, MarkdownTableSourceContext } from "./markdown-table";
 import { isMermaidFence, mermaidSvgImage } from "./mermaid";
 import { useMermaidSvg } from "./mermaid.web";
+import { isOpenUiFence } from "./openui";
+import { OpenUiBlock } from "./openui.web";
 import { PAGE_ICON } from "./page-icon";
 import { majorityDirection } from "./text-direction";
 
@@ -188,15 +190,15 @@ function fenceLanguage(node: MarkdownHast | undefined): string {
   return typeof language === "string" ? language.slice("language-".length) : "";
 }
 
-/** The source of a ```mermaid fence, or undefined for any other block. */
-function mermaidFenceSource(node: MarkdownHast | undefined): string | undefined {
-  const code = codeElement(node);
-  if (!isMermaidFence(fenceLanguage(node))) {
-    return undefined;
-  }
-  const source = codeText(code);
+/** The source of a ```mermaid or ```openui fence, or undefined for any other block. */
+function fenceSource(node: MarkdownHast | undefined, matches: (info: string) => boolean) {
+  const source = matches(fenceLanguage(node)) ? codeText(codeElement(node)) : "";
   return source.trim() ? source.trimEnd() : undefined;
 }
+
+const mermaidFenceSource = (node: MarkdownHast | undefined) => fenceSource(node, isMermaidFence);
+
+const openUiFenceSource = (node: MarkdownHast | undefined) => fenceSource(node, isOpenUiFence);
 
 function MermaidDiagram({ source, fallback }: { source: string; fallback: ReactNode }) {
   const copy = useMarkdownCopy();
@@ -228,11 +230,13 @@ function MarkdownPre({
 }: React.ComponentPropsWithoutRef<"pre"> & { node?: MarkdownHast }) {
   const streamingSource = useContext(StreamingSourceContext);
   const diagram = mermaidFenceSource(node);
-  const prose = diagram === undefined && isProseFence(fenceLanguage(node));
+  const openUi = diagram === undefined ? openUiFenceSource(node) : undefined;
+  const rendered = diagram !== undefined || openUi !== undefined;
+  const prose = !rendered && isProseFence(fenceLanguage(node));
   const codeBlock = (
     <CodeBlock {...props} copyable={/\S/.test(codeText(codeElement(node)))} prose={prose} />
   );
-  if (diagram === undefined) return codeBlock;
+  if (!rendered) return codeBlock;
   // Parser offsets identify the fence inside quotes and lists too. Inspect the original source,
   // since a display-only closing fence must never trigger a diagram render.
   if (streamingSource !== undefined) {
@@ -252,7 +256,9 @@ function MarkdownPre({
       return codeBlock;
     }
   }
-  return <MermaidDiagram source={diagram} fallback={codeBlock} />;
+  if (diagram !== undefined) return <MermaidDiagram source={diagram} fallback={codeBlock} />;
+  if (openUi === undefined) return codeBlock;
+  return <OpenUiBlock source={openUi} fallback={codeBlock} />;
 }
 
 type EnclosingLink = false | "open" | "rejected";

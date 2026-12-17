@@ -322,6 +322,14 @@
   border-radius: 0;
 }
 
+/* An OpenUI block draws its own card; a wide one scrolls sideways inside the message. */
+.rk-chat-markdown-openui {
+  max-width: 100%;
+  overflow-x: auto;
+  margin: 0.5em 0;
+  direction: ltr;
+}
+
 .rk-chat-markdown input[type="checkbox"] {
   margin-inline-end: 0.4em;
   accent-color: var(--primary);
