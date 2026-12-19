@@ -80,7 +80,12 @@ services:
     volumes:
       - appdata:/data
   supervisor:
-    image: ${RAKAZO_IMAGE:-ghcr.io/elie222/rakazo/app}:${RAKAZO_IMAGE_TAG:-latest}
+    image: rakazo-fork:local
+    build:
+      context: ../..
+      dockerfile: infra/compose/Dockerfile
+      args:
+        GIT_SHA: ${GIT_SHA:-}
     restart: unless-stopped
     logging:
       driver: local
@@ -159,7 +164,12 @@ services:
       - /run/rakazo-secrets/start
       - docker-entrypoint.sh
   migrate:
-    image: ${RAKAZO_IMAGE:-ghcr.io/elie222/rakazo/app}:${RAKAZO_IMAGE_TAG:-latest}
+    image: rakazo-fork:local
+    build:
+      context: ../..
+      dockerfile: infra/compose/Dockerfile
+      args:
+        GIT_SHA: ${GIT_SHA:-}
     working_dir: /app/apps/api
     command:
       - pnpm
@@ -194,7 +204,12 @@ services:
     volumes:
       - secrets-migrate:/run/rakazo-secrets:ro
   api:
-    image: ${RAKAZO_IMAGE:-ghcr.io/elie222/rakazo/app}:${RAKAZO_IMAGE_TAG:-latest}
+    image: rakazo-fork:local
+    build:
+      context: ../..
+      dockerfile: infra/compose/Dockerfile
+      args:
+        GIT_SHA: ${GIT_SHA:-}
     restart: unless-stopped
     logging:
       driver: local
@@ -695,7 +710,12 @@ services:
       - /run/rakazo-secrets/start
       - docker-entrypoint.sh
   worker:
-    image: ${RAKAZO_IMAGE:-ghcr.io/elie222/rakazo/app}:${RAKAZO_IMAGE_TAG:-latest}
+    image: rakazo-fork:local
+    build:
+      context: ../..
+      dockerfile: infra/compose/Dockerfile
+      args:
+        GIT_SHA: ${GIT_SHA:-}
     restart: unless-stopped
     logging:
       driver: local
@@ -1134,7 +1154,12 @@ services:
       - /run/rakazo-secrets/start
       - docker-entrypoint.sh
   web:
-    image: ${RAKAZO_IMAGE:-ghcr.io/elie222/rakazo/app}:${RAKAZO_IMAGE_TAG:-latest}
+    image: rakazo-fork:local
+    build:
+      context: ../..
+      dockerfile: infra/compose/Dockerfile
+      args:
+        GIT_SHA: ${GIT_SHA:-}
     restart: unless-stopped
     logging:
       driver: local
